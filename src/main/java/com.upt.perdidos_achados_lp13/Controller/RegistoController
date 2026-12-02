@@ -1,0 +1,46 @@
+package com.upt.perdidos_achados_lp13.Controller;
+
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.upt.perdidos_achados_lp13.Entity.Registo;
+import com.upt.perdidos_achados_lp13.Service.RegistoService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Registos de acesso")
+@RestController
+@RequestMapping("/api/registos")
+public class RegistoController {
+
+    private final RegistoService registoService;
+
+    public RegistoController(RegistoService registoService) {
+        this.registoService = registoService;
+    }
+
+    // Corpo do pedido (JSON)
+    public record RegistoBody(Long clienteId, Long espacoId, String tipo) {}
+
+    @Operation(summary = "Registar passagem do cartão: tipo ENTRADA ou SAIDA (201; 400; 404 cliente ou espaço inexistente)")
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Registo registarAcesso(@RequestBody RegistoBody body) {
+        return registoService.registarAcesso(body.clienteId(), body.espacoId(), body.tipo());
+    }
+
+    @Operation(summary = "Listar registos de acesso")
+    @GetMapping
+    public List<Registo> listar() {
+        return registoService.listarRegistos();
+    }
+}
