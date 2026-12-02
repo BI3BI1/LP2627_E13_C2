@@ -1,0 +1,52 @@
+package com.upt.perdidos_achados_lp13.Controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.upt.perdidos_achados_lp13.Entity.Espaco;
+import com.upt.perdidos_achados_lp13.Service.EspacoService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Espaços")
+@RestController
+@RequestMapping("/api/espacos")
+public class EspacoController {
+
+    private final EspacoService espacoService;
+
+    public EspacoController(EspacoService espacoService) {
+        this.espacoService = espacoService;
+    }
+
+    // Corpo do pedido (JSON)
+    public record EspacoBody(String sala) {}
+
+    @Operation(summary = "Criar espaço (201; 400 nome em falta; 409 espaço já registado)")
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Espaco criar(@RequestBody EspacoBody body) {
+        return espacoService.registarEspaco(body.sala());
+    }
+
+    @Operation(summary = "Listar espaços")
+    @GetMapping
+    public List<Espaco> listar() {
+        return espacoService.listarEspacos();
+    }
+
+    @Operation(summary = "Obter espaço por id (404 se não existir)")
+    @GetMapping("/{id}")
+    public Espaco obter(@PathVariable Long id) {
+        return espacoService.pesquisarEspaco(id);
+    }
+}
