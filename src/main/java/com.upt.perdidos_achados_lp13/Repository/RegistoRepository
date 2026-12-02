@@ -1,0 +1,8 @@
+package com.upt.perdidos_achados_lp13.Repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.upt.perdidos_achados_lp13.Entity.Registo;
+
+public interface RegistoRepository extends JpaRepository<Registo, Long> {
+}
