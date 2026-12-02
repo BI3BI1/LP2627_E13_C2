@@ -1,0 +1,43 @@
+package com.upt.perdidos_achados_lp13.Controller;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.upt.perdidos_achados_lp13.Entity.Mensagem;
+import com.upt.perdidos_achados_lp13.Service.MensagemService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Mensagens")
+@RestController
+@RequestMapping("/api/mensagens")
+public class MensagemController {
+
+    private final MensagemService mensagemService;
+
+    public MensagemController(MensagemService mensagemService) {
+        this.mensagemService = mensagemService;
+    }
+
+    // Corpo do pedido (JSON)
+    public record RespostaBody(Long funcionarioId, String resposta) {}
+
+    @Operation(summary = "Listar todas as mensagens")
+    @GetMapping
+    public List<Mensagem> listar() {
+        return mensagemService.listarMensagens();
+    }
+
+    @Operation(summary = "Um funcionário responde a uma mensagem (400; 404 mensagem ou funcionário inexistente)")
+    @PutMapping("/{id}/resposta")
+    public Mensagem responder(@PathVariable Long id, @RequestBody RespostaBody body) {
+        return mensagemService.responderCliente(id, body.funcionarioId(), body.resposta());
+    }
+}
